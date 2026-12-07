@@ -53,7 +53,7 @@ docbase posts get <id> --lines 40-60      # 40〜60 行目を「行番号<タブ
 docbase posts get <id> --no-body          # 本文以外の情報だけ
 ```
 
-IDやURLが分かっていれば検索せずに `get` する。`https://<team>.docbase.io/posts/1234567` の ID は `1234567`。
+IDやURLが分かっていれば検索せずに `get` する。メモの ID を受けるコマンドには、メモの URL（`https://<team>.docbase.io/posts/1234567`）をそのまま渡す（ID だけを取り出さない）。
 
 - 長いメモの一部だけ読むときは `--lines`（`10-20` / `10` / `10-` で指定）、本文が要らないときは `--no-body` で出力を減らす
 - `--lines` の行番号は `patch-body` の `start` / `end` と同じ数え方。行頭に番号が付くので、出力をそのまま `old_content` には使えない
