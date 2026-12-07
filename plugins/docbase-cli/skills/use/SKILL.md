@@ -81,7 +81,7 @@ docbase posts create --title "タイトル" --draft --body-file ./body.md --tags
 docbase posts search -q "tag:template 週次定例" --per-page 5 --summary | jq '.posts[] | {id, title}'
 docbase posts get <id>          # 全文とタグを取る
 docbase users get-profile       # 名前の変数に使う name・username
-docbase posts create --title "週次定例 2026/12/07" --draft --body-file ./body.md --tags "定例" --no-notice
+docbase posts create --draft --title "週次定例 2026/12/07" --body-file ./body.md --tags "定例" --no-notice
 ```
 
 1. `tag:template` を付けて探す
