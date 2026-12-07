@@ -24,7 +24,7 @@ description: DocBaseのメモ・コメント・ユーザー・グループ・タ
 ```bash
 docbase posts search -q "仕様" --per-page 5 --summary | jq '.posts[] | {id, title, url, body}'
 docbase posts get <id> --body-only --lf
-docbase posts create --title "タイトル" --draft --body-file ./body.md | jq '{id, url, draft, scope}'
+docbase posts create --draft --title "タイトル" --body-file ./body.md
 docbase comments list <post-id> | jq '.comments[] | {id, user: .user.name, body}'
 docbase tags list | jq '.[].name'
 ```
@@ -61,10 +61,17 @@ IDやURLが分かっていれば検索せずに `get` する。`https://<team>.d
 
 ### 作成
 ```bash
-docbase posts create --title "タイトル" --draft --body-file ./body.md --tags "タグ1" "タグ2" --no-notice
+docbase posts create --draft --title "タイトル" --body-file ./body.md --tags "タグ1" "タグ2" --no-notice
+
+# 本文をファイルに書かずに渡す（- で標準入力から読む）
+docbase posts create --draft --title "タイトル" --body-file - --no-notice <<'EOF'
+# 見出し
+
+本文
+EOF
 ```
 - `-t, --title` タイトル（必須）
-- `-b, --body` 本文（Markdown）／ `-F, --body-file <path>` 本文をファイルから読み込み
+- `-b, --body` 本文（Markdown）／ `-F, --body-file <path>` 本文をファイルから読み込み（`-` で標準入力）
 - `-d, --draft` 下書きとして投稿
 - `--tags <tags...>` タグ（複数指定可。update ではタグ全体を置き換える）
 - `-s, --scope` 公開範囲: `everyone` / `group` / `private`（既定: private）
@@ -76,11 +83,13 @@ docbase posts create --title "タイトル" --draft --body-file ./body.md --tags
 - 自分のみ公開 → `--scope private`（draft なし）
 - グループ公開 → `--scope group --group-ids 100 200`（draft なし）
 
+下書きを作るコマンドは `docbase posts create --draft` で書き始め、ほかのコマンドとつながない（前に `set -o pipefail;` や変数の代入を付けない、`jq` にパイプで渡さない）。本文に `$(...)` を使わない。利用者が「`docbase posts create --draft` で始まるコマンド」だけを許可していると、この形なら確認なしで実行できる。
+
 ### 本文の書き方の使い分け
 
 | やりたいこと | 使うもの |
 | --- | --- |
-| 長文や改行・記号の多い本文を書く | `--body-file`（`--body` に長文を渡すとシェルの引数の長さ制限で失敗することがある） |
+| 長文や改行・記号の多い本文を書く | `--body-file`（ファイルか、`-` とヒアドキュメント。`--body` に長文を渡すとシェルの引数の長さ制限で失敗することがある） |
 | 本文の一部だけ直す | `patch-body` |
 | 本文を全部書き直す | `update --body-file` |
 

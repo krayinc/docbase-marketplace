@@ -125,6 +125,27 @@ cp -r docbase-marketplace/plugins/docbase-cli ~/.cursor/plugins/local/docbase-cl
 gemini extensions install https://github.com/krayinc/docbase-marketplace
 ```
 
+## 下書きの作成だけを確認なしで任せる（Claude Code）
+
+Claude Code の許可設定に次の 1 行を足すと、AI は下書きの作成だけを確認なしで実行します。下書きは書いた本人にしか見えません。下書きにしない作成や、更新・削除は、これまでどおり実行の前に確認されます。
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "Bash(docbase posts create --draft *)"
+    ]
+  }
+}
+```
+
+ユーザー全体なら `~/.claude/settings.json`、プロジェクトごとなら `.claude/settings.json` か `.claude/settings.local.json` に書きます。
+
+- コマンドが `docbase posts create --draft` で始まるときだけ一致します。`-d` と書いたとき、`--draft` がほかのオプションより後ろにあるとき、`set -o pipefail;` などを前に付けたときは一致せず、確認されます（安全な側に倒れます）。公式スキルは、この形で書くよう AI に案内しています。
+- `posts create` には `--draft` を打ち消すオプションがありません。`--scope group` などを一緒に付けても下書きのままで、ほかの人には見えません。
+- 本文をファイルに書いてから `--body-file` で渡すと、ファイルの書き込みで確認されることがあります。公式スキルは、ファイルを作らずにヒアドキュメントで渡す（`--body-file -`）よう案内しています。
+- Codex CLI・Gemini CLI・Cursor にもコマンドごとに許可を決める設定がありますが、同じように使えるかは確かめていません。
+
 ## 作者
 
 [KRAY Inc.](https://kray.jp)
