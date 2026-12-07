@@ -36,7 +36,7 @@ A skill that enables AI agents to operate DocBase through the [DocBase CLI](http
 
 ## Prerequisites
 
-- Claude Code, Gemini CLI, Codex CLI, or Cursor installed
+- An AI tool that can use skills (SKILL.md), such as Claude Code, Gemini CLI, Codex CLI, Cursor, or Antigravity, installed
 - [DocBase CLI](https://www.npmjs.com/package/@krayinc/docbase-cli) (`@krayinc/docbase-cli`) installed (requires Node.js 24 or later)
 - Authenticated with DocBase CLI (`docbase auth login`)
 
@@ -124,6 +124,28 @@ Restart Cursor after copying.
 ```bash
 gemini extensions install https://github.com/krayinc/docbase-marketplace
 ```
+
+### Antigravity
+
+Copy the skill to your workspace or user [skills directory](https://antigravity.google/docs/skills):
+
+```bash
+git clone https://github.com/krayinc/docbase-marketplace.git
+
+# Workspace-level
+mkdir -p .agents/skills
+cp -r docbase-marketplace/skills/use .agents/skills/
+
+# Or user-level (available in all workspaces)
+mkdir -p ~/.gemini/config/skills
+cp -r docbase-marketplace/skills/use ~/.gemini/config/skills/
+```
+
+If you copy the skill while Antigravity CLI is running, run `/skills reload` or start a new conversation.
+
+### Other tools
+
+Any AI tool that loads skills (SKILL.md) can use this skill: copy the `skills/use` folder to that tool's skills directory. See the tool's documentation for the location.
 
 ## Author
 

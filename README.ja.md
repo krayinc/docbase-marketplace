@@ -36,7 +36,7 @@ DocBase Marketplaceは、AIエージェントからDocBaseのナレッジベー�
 
 ## 前提条件
 
-- Claude Code、Gemini CLI、Codex CLI、Cursor のいずれかがインストール済みであること
+- Claude Code、Gemini CLI、Codex CLI、Cursor、Antigravity など、スキル（SKILL.md）を使える AI ツールがインストール済みであること
 - [DocBase CLI](https://www.npmjs.com/package/@krayinc/docbase-cli) (`@krayinc/docbase-cli`) がインストール済みであること（Node.js 24 以上が必要）
 - DocBase CLIで認証済みであること（`docbase auth login`）
 
@@ -124,6 +124,28 @@ cp -r docbase-marketplace/plugins/docbase-cli ~/.cursor/plugins/local/docbase-cl
 ```bash
 gemini extensions install https://github.com/krayinc/docbase-marketplace
 ```
+
+### Antigravity
+
+スキルをワークスペースまたはユーザーの[スキルディレクトリ](https://antigravity.google/docs/skills)にコピーします。
+
+```bash
+git clone https://github.com/krayinc/docbase-marketplace.git
+
+# ワークスペースレベル
+mkdir -p .agents/skills
+cp -r docbase-marketplace/skills/use .agents/skills/
+
+# ユーザーレベル（すべてのワークスペースで使う）
+mkdir -p ~/.gemini/config/skills
+cp -r docbase-marketplace/skills/use ~/.gemini/config/skills/
+```
+
+Antigravity CLI の実行中にコピーした場合は、`/skills reload` を実行するか、新しい会話を始めてください。
+
+### そのほかのツール
+
+スキル（SKILL.md）を読み込める AI ツールなら、`skills/use` フォルダをそのツールのスキルの置き場所にコピーすれば使えます。置き場所は各ツールのドキュメントを確認してください。
 
 ## 作者
 

@@ -76,6 +76,23 @@ docbase posts create --title "タイトル" --draft --body-file ./body.md --tags
 - 自分のみ公開 → `--scope private`（draft なし）
 - グループ公開 → `--scope group --group-ids 100 200`（draft なし）
 
+### テンプレートから下書きを作る
+```bash
+docbase posts search -q "tag:template 週次定例" --per-page 5 --summary | jq '.posts[] | {id, title}'
+docbase posts get <id>          # 全文とタグを取る
+docbase users get-profile       # 名前の変数に使う name・username
+docbase posts create --title "週次定例 2026/12/07" --draft --body-file ./body.md --tags "定例" --no-notice
+```
+
+1. `tag:template` を付けて探す
+2. 検索結果の本文は要約か先頭の抜粋なので、`posts get` で全文を取ってから写す
+3. タグは `template` だけを外し、ほかのタグは残す（`template` を残すと、作ったメモもテンプレートになる）
+4. タイトル・本文・タグの `%{...}` は API では置き換わらないので、作る前に置き換える
+   - 日時は日本時間で、`Year`＝西暦4桁、`year`＝西暦の下2桁、`month`/`Month`＝月2桁、`day`/`Day`＝日2桁、`monthname`/`Monthname`＝月の英語名、`week`/`Week`＝曜日（日本語なら「月」）、`weekday`/`Weekday`＝曜日の英語名、`hour`/`hours`・`minute`/`minutes`・`second`/`seconds`＝2桁、`beginning_of_week`＝今週の月曜日（yyyymmdd）
+   - `%{Year:+1y}` のような `:+N` や `:-N` は、`y`＝年・`m`＝月・`d`＝日・`w`＝週だけずらした日付にする
+   - 名前は `name`/`me`＝`users get-profile` の `name`、`id`＝`username`
+   - `blank` は空文字にする。`emoji`・`avatar`・`icon` は再現しないので消す
+
 ### 本文の書き方の使い分け
 
 | やりたいこと | 使うもの |
