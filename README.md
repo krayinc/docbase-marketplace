@@ -147,6 +147,27 @@ If you copy the skill while Antigravity CLI is running, run `/skills reload` or 
 
 Any AI tool that loads skills (SKILL.md) can use this skill: copy the `skills/use` folder to that tool's skills directory. See the tool's documentation for the location.
 
+## Allowing only draft creation without confirmation (Claude Code)
+
+Add the following rule to your Claude Code permission settings, and the agent can create drafts without asking. A draft is visible only to its author. Creating a memo that is not a draft, and updating or deleting memos, still ask for confirmation as before.
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "Bash(docbase posts create --draft *)"
+    ]
+  }
+}
+```
+
+Put it in `~/.claude/settings.json` for all projects, or in `.claude/settings.json` or `.claude/settings.local.json` for one project.
+
+- The rule matches only commands that start with `docbase posts create --draft`. If the agent writes `-d`, puts `--draft` after other options, or adds something like `set -o pipefail;` in front, the rule does not match and Claude Code asks for confirmation (it fails safe). The official skill tells the agent to write the command in the matching form.
+- `posts create` has no option that cancels `--draft`. Even with `--scope group` or similar, the memo stays a draft and nobody else can see it.
+- Writing the body to a file and passing it with `--body-file` may ask for confirmation for the file write. The official skill tells the agent to pass the body with a heredoc (`--body-file -`) instead of creating a file.
+- Codex CLI, Gemini CLI, and Cursor also have per-command permission settings, but we have not checked whether they work the same way.
+
 ## Author
 
 [KRAY Inc.](https://kray.jp)
