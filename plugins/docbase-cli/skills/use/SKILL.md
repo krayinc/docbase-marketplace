@@ -85,7 +85,7 @@ docbase posts create --draft --title "週次定例 2026/12/07" --body-file ./bod
 ```
 
 1. `tag:template` を付けて探す
-2. 検索結果の本文は要約か先頭の抜粋なので、`posts get` で全文を取ってから写す
+2. `--summary` を付けた検索結果の本文は要約か先頭の抜粋なので、`posts get` で全文を取ってから写す
 3. タグは `template` だけを外し、ほかのタグは残す（`template` を残すと、作ったメモもテンプレートになる）
 4. タイトル・本文・タグの `%{...}` は API では置き換わらないので、作る前に置き換える
    - 日時は日本時間で、`Year`＝西暦4桁、`year`＝西暦の下2桁、`month`/`Month`＝月2桁、`day`/`Day`＝日2桁、`monthname`/`Monthname`＝月の英語名、`week`/`Week`＝曜日（日本語なら「月」）、`weekday`/`Weekday`＝曜日の英語名、`hour`/`hours`・`minute`/`minutes`・`second`/`seconds`＝2桁、`beginning_of_week`＝今週の月曜日（yyyymmdd）
