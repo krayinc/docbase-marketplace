@@ -103,7 +103,7 @@ EOF
 4. タイトル・本文・タグの `%{...}` は API では置き換わらないので、作る前に置き換える
    - 日時は日本時間で、`Year`＝西暦4桁、`year`＝西暦の下2桁、`month`/`Month`＝月2桁、`day`/`Day`＝日2桁、`monthname`/`Monthname`＝月の英語名、`week`/`Week`＝曜日（日本語なら「月」）、`week_en`＝曜日の英語の略称（Mon）、`weekday`/`Weekday`＝曜日の英語名、`hour`/`hours`・`minute`/`minutes`・`second`/`seconds`＝2桁、`beginning_of_week`＝今週の月曜日（yyyymmdd）
    - `%{Year:+1y}` のような `:+N` や `:-N` は、`y`＝年・`m`＝月・`d`＝日・`w`＝週だけずらした日付にする。効くのは日付の変数だけで、時・分・秒には効かない（今の時刻のままにする）
-   - 名前は `name`/`me`＝`users get-profile` の `name`、`id`＝`username`
+   - 名前は `name`/`me`＝`users get-profile` の `name`、`id`＝`users get-profile` の `username`
    - `blank` は空文字にする。`emoji`・`avatar`・`icon` は再現しないので消す
 
 ### 本文の書き方の使い分け
