@@ -159,6 +159,15 @@ docbase attachments upload --file /path/to/file --direct   # 100MB を超える�
 docbase attachments download <file-id> -o /path/to/save
 ```
 
+### HTML を添付するとき
+
+`attachments upload` が出力する markdown をメモの本文に貼ると、HTML（スライド・レポートなど）はメモの中でプレビューされる。次の条件で作る。
+
+- UTF-8・10MB 以下の単一ファイルにし、CSS と JavaScript はインラインで書く。外部通信・CDN・Web フォント・外部画像は使わない。画像はインライン SVG か data URI、グラフは Canvas かインライン SVG にする
+- 通常のプレビューは幅いっぱいの 4:3、全画面ではダイアログいっぱいに表示される。固定の幅・高さを前提にせず、表示領域に合わせて伸縮するレイアウトにし、文字サイズも `clamp()` などで調整する
+- JavaScript は動くが、localStorage・alert・confirm・ポップアップ・フォーム送信・eval は使えない
+- スライドは矢印キーとクリックでページを送れるようにする。マウスホイールはメモのスクロールに使うため、ページ送りに使わず、`wheel` イベントを `preventDefault` しない
+
 ## エラーと再試行
 
 失敗すると、標準エラーの最後の1行に JSON を1つ出し、種類ごとの終了コードで終わる。
