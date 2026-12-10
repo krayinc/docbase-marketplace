@@ -21,8 +21,10 @@ description: DocBaseのメモ・コメント・ユーザー・グループ・タ
 
 `meta` には `total`、`next_page`（次のページが無ければ null）、検索では `semantic_search` が入る。
 
+読み取りのコマンドは `--fields id,title,url` のように項目名をカンマ区切りで渡すと、その項目だけを出す（jq が要らず、終了コードもそのまま残る）。一覧の `meta` は残る。指定できるのは一番外側の項目だけ。
+
 ```bash
-docbase posts search -q "仕様" --per-page 5 --summary | jq '.posts[] | {id, title, url, body}'
+docbase posts search -q "仕様" --per-page 5 --summary --fields id,title,url,body
 docbase posts get <id> --body-only --lf
 docbase posts create --title "タイトル" --draft --body-file ./body.md | jq '{id, url, draft, scope}'
 docbase comments list <post-id> | jq '.comments[] | {id, user: .user.name, body}'
@@ -51,20 +53,22 @@ docbase posts get <id>
 docbase posts get <id> --body-only --lf   # 本文だけ（JSON にしない。改行は \n）
 docbase posts get <id> --lines 40-60      # 40〜60 行目を「行番号<タブ>内容」で
 docbase posts get <id> --no-body          # 本文以外の情報だけ
+docbase posts get https://<team>.docbase.io/posts/1234567   # メモの URL のまま
 ```
 
-IDやURLが分かっていれば検索せずに `get` する。`https://<team>.docbase.io/posts/1234567` の ID は `1234567`。
+IDやURLが分かっていれば検索せずに `get` する。メモの ID を受け取るコマンド（`posts`・`comments`・`good-jobs`）には、メモの URL をそのまま渡せる。接続先と別のチームの URL は権限のエラー（終了コード 4）になる。
 
+- 本文に `#{ID}` や `#{メモのURL}` で差し込んでいるメモは、`inserted_posts` に ID とタイトルの一覧で入る
 - 長いメモの一部だけ読むときは `--lines`（`10-20` / `10` / `10-` で指定）、本文が要らないときは `--no-body` で出力を減らす
 - `--lines` の行番号は `patch-body` の `start` / `end` と同じ数え方。行頭に番号が付くので、出力をそのまま `old_content` には使えない
-- `--body-only` と `--lines`、`--no-body` と `--body-only`・`--lines` は同時に指定できない
+- `--body-only` と `--lines`、`--no-body` と `--body-only`・`--lines`、`--fields` と `--body-only`・`--lines`・`--no-body` は同時に指定できない
 
 ### 作成
 ```bash
 docbase posts create --title "タイトル" --draft --body-file ./body.md --tags "タグ1" "タグ2" --no-notice
 ```
 - `-t, --title` タイトル（必須）
-- `-b, --body` 本文（Markdown）／ `-F, --body-file <path>` 本文をファイルから読み込み
+- `-b, --body` 本文（Markdown）／ `-F, --body-file <path>` 本文をファイルから読み込み（`-` で標準入力）
 - `-d, --draft` 下書きとして投稿
 - `--tags <tags...>` タグ（複数指定可。update ではタグ全体を置き換える）
 - `-s, --scope` 公開範囲: `everyone` / `group` / `private`（既定: private）
@@ -107,13 +111,13 @@ docbase posts patch-body <id> \
 docbase posts patch-body <id> --ops-file ops.json --no-notice
 
 # 10〜12 行目を new.md の内容に置き換える（CLI が本文を取得して old_content を組み立てる）
-docbase posts patch-body <id> --replace 10-12 --content-file new.md --dry-run   # 送信内容の確認だけ
-docbase posts patch-body <id> --replace 10-12 --content-file new.md --no-notice
+docbase posts patch-body <id> --replace 10-12 --content-file new.md --dry-run > ops.json   # 送信内容を保存して確かめる
+docbase posts patch-body <id> --ops-file ops.json --no-notice                               # 確かめた内容で更新する
 ```
 
 - 更新内容は `--op`（複数回指定可）・`--ops-file`・`--replace` のどれか1つで渡す（同時には使えない）
 - `--dry-run` は送信する operation を `{"operations":[...]}` で出すだけで、更新しない
-- `--replace` は古い行番号を使うと意図しない行を置き換えても 409 にならない。直前の `posts get --lines` で行番号を確かめ、`--dry-run` で `old_content` を見てから実行する
+- `--replace` は古い行番号を使うと意図しない行を置き換えても 409 にならない。直前の `posts get --lines` で行番号を確かめ、`--dry-run` の出力をファイルに保存して `old_content` を見てから、そのファイルを `--ops-file` で渡す（確かめた後に範囲の行が変わっていれば 409 になる）
 - `--content-file` の末尾の改行1つは取り除かれる。空のファイルなら指定した行を削除する
 
 - 行番号は1始まりで、`end` の行も含む。`\r\n` も `\n` も1つの改行と数える。本文が改行で終わるときは、最後に空の行が1行ある
@@ -186,3 +190,4 @@ docbase attachments download <file-id> -o /path/to/save
 
 - ここに無いオプションは `docbase <command> --help` で確認できる
 - 書き込み系（create / update / patch-body / comments create など）は既定で通知する。通知が要らなければ `--no-notice` を付ける
+- 環境変数 `DOCBASE_NO_NOTICE=1` が設定されていると、`--notice` も `--no-notice` も付けない書き込みは通知しない。通知したいときは `--notice` を付ける
