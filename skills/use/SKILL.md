@@ -89,6 +89,27 @@ EOF
 
 下書きを作るコマンドは `docbase posts create --draft` で書き始め、ほかのコマンドとつながない（前に `set -o pipefail;` や変数の代入を付けない、`jq` にパイプで渡さない）。本文に `$(...)` を使わない。利用者が「`docbase posts create --draft` で始まるコマンド」だけを許可していると、この形なら確認なしで実行できる。
 
+### テンプレートから下書きを作る
+```bash
+docbase posts search -q "tag:template 週次定例" --per-page 5 --summary | jq '.posts[] | {id, title}'
+docbase posts get <id>          # 全文とタグを取る
+docbase users get-profile       # 名前の変数に使う name・username
+docbase posts create --draft --title "週次定例 2026/12/07" --tags "定例" --body-file - --no-notice <<'EOF'
+## 日時
+2026/12/07（月）
+（テンプレートの全文を、変数を置き換えて写す）
+EOF
+```
+
+1. `tag:template` を付けて探す
+2. `--summary` を付けた検索結果の本文は要約か先頭の抜粋なので、`posts get` で全文を取ってから写す
+3. タグは `template` だけを外し、ほかのタグは残す（`template` を残すと、作ったメモもテンプレートになる）
+4. タイトル・本文・タグの `%{...}` は API では置き換わらないので、作る前に置き換える
+   - 日時は日本時間で、`Year`＝西暦4桁、`year`＝西暦の下2桁、`month`/`Month`＝月2桁、`day`/`Day`＝日2桁、`monthname`/`Monthname`＝月の英語名、`week`/`Week`＝曜日（日本語なら「月」）、`week_en`＝曜日の英語の略称（Mon）、`weekday`/`Weekday`＝曜日の英語名、`hour`/`hours`・`minute`/`minutes`・`second`/`seconds`＝2桁、`beginning_of_week`＝今週の月曜日（yyyymmdd）
+   - `%{Year:+1y}` のような `:+N` や `:-N` は、`y`＝年・`m`＝月・`d`＝日・`w`＝週だけずらした日付にする。効くのは日付の変数だけで、時・分・秒には効かない（今の時刻のままにする）
+   - 名前は `name`/`me`＝`users get-profile` の `name`、`id`＝`users get-profile` の `username`
+   - `blank` は空文字にする。`emoji`・`avatar`・`icon` は再現しないので消す
+
 ### 本文の書き方の使い分け
 
 | やりたいこと | 使うもの |
